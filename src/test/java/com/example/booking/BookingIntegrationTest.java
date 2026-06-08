@@ -43,7 +43,7 @@ class BookingIntegrationTest {
 
         // Re-seed test flights
         bookingService.registerFlight(new CreateFlightRequest("AA100", 150));
-        bookingService.registerFlight(new CreateFlightRequest("FULL01", 2)); // tiny capacity for overbooking tests
+        bookingService.registerFlight(new CreateFlightRequest("FU001", 2)); // tiny capacity for overbooking tests
     }
 
     // -------------------------------------------------------------------------
@@ -101,7 +101,7 @@ class BookingIntegrationTest {
     void createBooking_withNonExistentFlight_returns404() throws Exception {
         String payload = """
                 {
-                  "flightNumber": "GHOST99",
+                  "flightNumber": "ZZ999",
                   "passengerName": "Jane Doe",
                   "passengerEmail": "jane@example.com",
                   "numberOfSeats": 1
@@ -117,10 +117,10 @@ class BookingIntegrationTest {
 
     @Test
     void createBooking_whenNoSeatsAvailable_returns409WithContext() throws Exception {
-        // Fill FULL01 to capacity
+        // Fill FU001 to capacity
         String fillPayload = """
                 {
-                  "flightNumber": "FULL01",
+                  "flightNumber": "FU001",
                   "passengerName": "First Passenger",
                   "passengerEmail": "first@example.com",
                   "numberOfSeats": 2
@@ -134,7 +134,7 @@ class BookingIntegrationTest {
         // Attempt to book one more seat
         String overBookPayload = """
                 {
-                  "flightNumber": "FULL01",
+                  "flightNumber": "FU001",
                   "passengerName": "Late Arrival",
                   "passengerEmail": "late@example.com",
                   "numberOfSeats": 1

@@ -3,6 +3,7 @@ package com.example.booking.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -64,6 +65,20 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, details);
         problem.setType(URI.create("/errors/validation-error"));
         problem.setTitle("Validation Failed");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+    }
+
+    /**
+     * Handles malformed JSON bodies (e.g. syntax errors, wrong value types).
+     * Without this, Spring returns a generic 400 with its own internal message format
+     * rather than our consistent ProblemDetail envelope.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleMalformedJson(HttpMessageNotReadableException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Request body is missing or cannot be parsed");
+        problem.setType(URI.create("/errors/malformed-request"));
+        problem.setTitle("Malformed Request");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
     }
 }

@@ -23,4 +23,9 @@ public class FlightRepository {
         store.put(flight.getFlightNumber(), flight);
         return flight;
     }
+
+    /** Clears all data. Intended for use in integration tests only. */
+    public void clear() {
+        store.clear();
+    }
 }

@@ -20,4 +20,9 @@ public class BookingRepository {
     public Optional<Booking> findById(UUID bookingId) {
         return Optional.ofNullable(store.get(bookingId));
     }
+
+    /** Clears all data. Intended for use in integration tests only. */
+    public void clear() {
+        store.clear();
+    }
 }
